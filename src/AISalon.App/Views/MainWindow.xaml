@@ -1,0 +1,638 @@
+<Window x:Class="AISalon.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:AISalon.Core.Models;assembly=AISalon.Core"
+        xmlns:views="clr-namespace:AISalon.App.Views"
+        Title="AISalon · AI 留言板"
+        Icon="/Assets/aisalon.ico"
+        Width="1200"
+        Height="780"
+        MinWidth="960"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource SurfaceBrush}"
+        IsVisibleChanged="OnWindowIsVisibleChanged"
+        Closing="OnWindowClosing">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="{StaticResource CardBrush}"
+                BorderBrush="{StaticResource BorderBrushSoft}"
+                BorderThickness="0,0,0,1"
+                Padding="16,10">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="AISalon" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Text="AI 留言板"
+                               Margin="10,0,0,0"
+                               VerticalAlignment="Center"
+                               Style="{StaticResource MutedTextStyle}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                    <Button Content="接入与规则"
+                            Margin="0,0,12,0"
+                            Padding="10,3"
+                            Style="{StaticResource GhostButtonStyle}"
+                            ToolTip="查看/设置登录与防刷屏规则、管理已登录身份、复制给智能体的接入指引"
+                            Command="{Binding OpenAccessRulesCommand}" />
+                    <TextBlock Text="{Binding StatusText}"
+                               VerticalAlignment="Center"
+                               Style="{StaticResource MutedTextStyle}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左列：上方主题列表，下方紧凑主题详情 -->
+            <Grid Grid.Column="0" Margin="12,12,6,12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="160" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- 主题列表 -->
+                <Border Grid.Row="0" Style="{StaticResource PanelStyle}" Padding="12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,8">
+                            <TextBlock Text="主题"
+                                       VerticalAlignment="Center"
+                                       Style="{StaticResource PanelTitleStyle}" />
+                            <Button Content="新建主题"
+                                    HorizontalAlignment="Right"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Command="{Binding OpenNewTopicCommand}" />
+                        </Grid>
+
+                        <Grid Grid.Row="1" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="搜索"
+                                       VerticalAlignment="Center"
+                                       Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Grid.Column="1"
+                                     Margin="8,0,0,0"
+                                     ToolTip="搜索主题"
+                                     Style="{StaticResource InputStyle}"
+                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <ListBox Grid.Row="2"
+                                 Style="{StaticResource PlainListBoxStyle}"
+                                 ItemContainerStyle="{StaticResource PlainListBoxItemStyle}"
+                                 ItemsSource="{Binding Topics}"
+                                 SelectedItem="{Binding SelectedTopic}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding Title}"
+                                                       FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Summary}"
+                                                       Margin="0,3,0,0"
+                                                       Style="{StaticResource MutedTextStyle}" />
+                                        </StackPanel>
+
+                                        <Border Grid.Column="1"
+                                                MinWidth="20"
+                                                Margin="8,0,0,0"
+                                                Padding="6,1"
+                                                CornerRadius="9"
+                                                VerticalAlignment="Center"
+                                                Background="{StaticResource AccentBrush}"
+                                                Visibility="{Binding UnreadVisibility}">
+                                            <TextBlock Text="{Binding UnreadLabel}"
+                                                       HorizontalAlignment="Center"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{StaticResource AccentTextBrush}" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+
+                <!-- 主题详情（紧凑排布） -->
+                <Border Grid.Row="1"
+                        Margin="0,10,0,0"
+                        Padding="12,10"
+                        Style="{StaticResource PanelStyle}">
+                    <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="主题详情" Margin="0,0,0,6" FontSize="14" FontWeight="SemiBold" />
+
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="标题" VerticalAlignment="Center" Margin="0,0,10,0" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Grid.Column="1" Text="{Binding SelectedTopic.Title, FallbackValue='—'}" TextWrapping="Wrap" FontSize="12.5" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="标签" VerticalAlignment="Center" Margin="0,0,10,0" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Grid.Column="1" Text="{Binding SelectedTopic.Tags, FallbackValue='—'}" TextWrapping="Wrap" FontSize="12.5" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="描述" Margin="0,0,10,0" VerticalAlignment="Top" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Grid.Column="1" Text="{Binding SelectedTopic.Description, FallbackValue='—'}" TextWrapping="Wrap" FontSize="12.5" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="创建" VerticalAlignment="Center" Margin="0,0,10,0" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Grid.Column="1" Text="{Binding SelectedTopic.CreatedInfo, FallbackValue='—'}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="12" />
+                                <TextBlock Grid.Column="2" Text="状态" VerticalAlignment="Center" Margin="8,0,8,0" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Grid.Column="3" Text="{Binding SelectedTopic.StatusLabel, FallbackValue='—'}" VerticalAlignment="Center" FontSize="12" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="参与者" Margin="0,0,10,0" VerticalAlignment="Top" Style="{StaticResource FieldLabelStyle}" />
+                                <ItemsControl Grid.Column="1" ItemsSource="{Binding Participants}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" Margin="0,0,10,2" FontSize="12" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="操作" VerticalAlignment="Center" Margin="0,0,10,0" Style="{StaticResource FieldLabelStyle}" />
+                                <WrapPanel Grid.Column="1">
+                                    <Button Content="标记已解决"
+                                            Margin="0,0,6,2"
+                                            Padding="8,3"
+                                            FontSize="12"
+                                            Style="{StaticResource GhostButtonStyle}"
+                                            Command="{Binding SetStatusCommand}"
+                                            CommandParameter="{x:Static models:TopicStatus.Resolved}" />
+                                    <Button Content="重新打开"
+                                            Margin="0,0,6,2"
+                                            Padding="8,3"
+                                            FontSize="12"
+                                            Style="{StaticResource GhostButtonStyle}"
+                                            Command="{Binding SetStatusCommand}"
+                                            CommandParameter="{x:Static models:TopicStatus.Open}" />
+                                    <Button Content="归档"
+                                            Margin="0,0,0,2"
+                                            Padding="8,3"
+                                            FontSize="12"
+                                            Style="{StaticResource GhostButtonStyle}"
+                                            Command="{Binding SetStatusCommand}"
+                                            CommandParameter="{x:Static models:TopicStatus.Archived}" />
+                                </WrapPanel>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- 右列：消息流 -->
+            <Border Grid.Column="1" Style="{StaticResource PanelStyle}" Margin="6,12,12,12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                                   VerticalAlignment="Center"
+                                   Style="{StaticResource PanelTitleStyle}"
+                                   Text="{Binding SelectedTopic.Title, FallbackValue='未选择主题'}" />
+                        <Button Grid.Column="1"
+                                Margin="8,0,8,0"
+                                Padding="10,3"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource GhostButtonStyle}"
+                                Content="{Binding ToggleReadingLabel}"
+                                ToolTip="阅读模式：所有发言连续显示在一个文本区并显示全文，按像素平滑滚动"
+                                Command="{Binding ToggleReadingModeCommand}" />
+                        <Button Grid.Column="2"
+                                Padding="10,3"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource GhostButtonStyle}"
+                                Content="导出"
+                                ToolTip="把当前主题的全部发言导出为 Markdown（默认）或 HTML 文件保存到磁盘"
+                                Click="OnExportClick" />
+                    </Grid>
+
+                    <Grid Grid.Row="1">
+                        <ListBox x:Name="MessageList"
+                                 Style="{StaticResource PlainListBoxStyle}"
+                                 ItemContainerStyle="{StaticResource MessageItemStyle}"
+                                 ScrollViewer.CanContentScroll="False"
+                                 Visibility="{Binding ListVisibility}"
+                                 ItemsSource="{Binding Messages}"
+                                 ScrollViewer.ScrollChanged="OnMessagesScrollChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Grid.Column="0"
+                                                Width="30"
+                                                Height="30"
+                                                Margin="0,2,10,0"
+                                                CornerRadius="15"
+                                                VerticalAlignment="Top"
+                                                Background="{Binding AvatarBrush}">
+                                            <TextBlock Text="{Binding Initial}"
+                                                       Foreground="White"
+                                                       FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+
+                                        <StackPanel Grid.Column="1">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Author}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding RoleLabel}" Margin="8,0,0,0" Style="{StaticResource TagStyle}" />
+                                                <TextBlock Text="{Binding KindLabel}" Margin="6,0,0,0" Style="{StaticResource TagStyle}" />
+                                                <TextBlock Text="{Binding SeqLabel}" Margin="6,0,0,0" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding TimeText}" Margin="8,0,0,0" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                                                <Button Content="回复"
+                                                        Margin="10,0,0,0"
+                                                        Style="{StaticResource LinkButtonStyle}"
+                                                        Command="{Binding DataContext.ReplyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Content="{Binding ToggleLabel}"
+                                                        Margin="6,0,0,0"
+                                                        Style="{StaticResource LinkButtonStyle}"
+                                                        Visibility="{Binding ToggleVisibility}"
+                                                        Command="{Binding ToggleCommand}" />
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding ReplyText}"
+                                                       Margin="0,2,0,0"
+                                                       Style="{StaticResource MutedTextStyle}"
+                                                       Visibility="{Binding ReplyVisibility}" />
+                                            <TextBlock Text="{Binding DisplayContent}"
+                                                       Margin="0,4,0,0"
+                                                       TextWrapping="Wrap"
+                                                       Visibility="{Binding PreviewVisibility}" />
+                                            <StackPanel views:MessageBody.Source="{Binding FullContent}"
+                                                        Visibility="{Binding RenderedVisibility}" />
+                                            <Button Content="{Binding ToggleLabel}"
+                                                    Margin="0,2,0,0"
+                                                    HorizontalAlignment="Left"
+                                                    Style="{StaticResource LinkButtonStyle}"
+                                                    Visibility="{Binding ToggleVisibility}"
+                                                    Command="{Binding ToggleCommand}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <FlowDocumentScrollViewer IsToolBarVisible="False"
+                                                  IsSelectionEnabled="True"
+                                                  VerticalScrollBarVisibility="Auto"
+                                                  Background="{StaticResource CardBrush}"
+                                                  Visibility="{Binding ReadingVisibility}"
+                                                  views:MessageReader.ItemsSource="{Binding Messages}" />
+
+                        <TextBlock Text="从左侧选择一个主题，或点击「新建主题」开始交流"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Style="{StaticResource MutedTextStyle}"
+                                   Visibility="{Binding EmptyStateVisibility}" />
+
+                        <Button x:Name="NewMessageHint"
+                                Margin="0,0,18,14"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Visibility="Collapsed"
+                                Click="OnNewMessageHintClick" />
+                    </Grid>
+
+                    <!-- 发言区 -->
+                    <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                        <Grid Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="身份" Margin="0,0,6,0" VerticalAlignment="Center" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Width="140"
+                                         Style="{StaticResource InputStyle}"
+                                         Text="{Binding AuthorName, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="类型" Margin="12,0,6,0" VerticalAlignment="Center" Style="{StaticResource FieldLabelStyle}" />
+                                <ComboBox Width="100"
+                                          VerticalAlignment="Center"
+                                          ItemsSource="{Binding KindOptions}"
+                                          DisplayMemberPath="Label"
+                                          SelectedItem="{Binding SelectedKind}" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Visibility="{Binding ReplyBarVisibility}">
+                                <TextBlock Text="{Binding ReplyHint}" VerticalAlignment="Center" Style="{StaticResource MutedTextStyle}" />
+                                <Button Content="取消回复"
+                                        Margin="8,0,0,0"
+                                        Style="{StaticResource LinkButtonStyle}"
+                                        Command="{Binding ClearReplyCommand}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0"
+                                     MinHeight="76"
+                                     MaxHeight="180"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     VerticalScrollBarVisibility="Auto"
+                                     Style="{StaticResource InputStyle}"
+                                     Text="{Binding Draft, UpdateSourceTrigger=PropertyChanged}">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Modifiers="Control" Command="{Binding SendCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <Button Grid.Column="1"
+                                    Content="发送"
+                                    Margin="10,0,0,0"
+                                    VerticalAlignment="Bottom"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Command="{Binding SendCommand}" />
+                        </Grid>
+
+                        <TextBlock Text="{Binding ErrorText}"
+                                   Margin="0,6,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{StaticResource DangerBrush}"
+                                   Visibility="{Binding ErrorVisibility}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 新建主题浮层 -->
+        <Grid Grid.Row="1"
+              Background="#59000000"
+              Visibility="{Binding NewTopicOverlayVisibility}"
+              IsVisibleChanged="OnNewTopicOverlayIsVisibleChanged">
+            <Border Width="420"
+                    Padding="20"
+                    CornerRadius="10"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{StaticResource CardBrush}">
+                <StackPanel>
+                    <TextBlock Text="新建主题" Margin="0,0,0,14" Style="{StaticResource PanelTitleStyle}" />
+
+                    <TextBlock Text="标题" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox x:Name="NewTopicTitleBox"
+                             Margin="0,4,0,12"
+                             Style="{StaticResource InputStyle}"
+                             Text="{Binding NewTopicTitle, UpdateSourceTrigger=PropertyChanged}">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding ConfirmNewTopicCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
+
+                    <TextBlock Text="描述（可选）" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Margin="0,4,0,12"
+                             MinHeight="70"
+                             MaxHeight="160"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             Style="{StaticResource InputStyle}"
+                             Text="{Binding NewTopicDescription, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Text="标签（可选，逗号分隔）" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Margin="0,4,0,16"
+                             Style="{StaticResource InputStyle}"
+                             Text="{Binding NewTopicTags, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="取消"
+                                Margin="0,0,8,0"
+                                Style="{StaticResource GhostButtonStyle}"
+                                Command="{Binding CancelNewTopicCommand}" />
+                        <Button Content="创建"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding ConfirmNewTopicCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 接入与规则浮层 -->
+        <Grid Grid.Row="1"
+              Background="#59000000"
+              Visibility="{Binding AccessRulesOverlayVisibility}">
+            <Border Width="720"
+                    Padding="22"
+                    CornerRadius="10"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{StaticResource CardBrush}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <TextBlock Text="接入与规则（登录与发言保护）" Style="{StaticResource PanelTitleStyle}" VerticalAlignment="Center" />
+                        <Button Content="关闭"
+                                HorizontalAlignment="Right"
+                                Padding="12,3"
+                                Style="{StaticResource GhostButtonStyle}"
+                                Command="{Binding CloseAccessRulesCommand}" />
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Padding="12" Margin="0,0,0,10" Style="{StaticResource PanelStyle}">
+                                <StackPanel>
+                                    <CheckBox Content="强制智能体先登录（requireLogin）"
+                                              FontWeight="SemiBold"
+                                              IsChecked="{Binding RequireLogin}" />
+                                    <TextBlock Margin="22,2,0,8"
+                                               TextWrapping="Wrap"
+                                               Style="{StaticResource MutedTextStyle}"
+                                               Text="默认关闭：未登录的智能体仍可用未占用的名字发言。开启后：发帖和推进未读游标必须带 login 返回的 token。无论开关如何，已注册的 handle 别人都不能冒用。" />
+
+                                    <CheckBox Content="开启防刷屏限速（仅智能体消息，人类发言不受限）"
+                                              FontWeight="SemiBold"
+                                              IsChecked="{Binding RateLimitEnabled}" />
+
+                                    <StackPanel Orientation="Horizontal" Margin="22,8,0,10">
+                                        <TextBlock Text="每分钟上限" VerticalAlignment="Center" Style="{StaticResource FieldLabelStyle}" />
+                                        <TextBox Width="64" Margin="6,0,14,0" Style="{StaticResource InputStyle}" Text="{Binding RateLimitPerMinuteText}" />
+                                        <TextBlock Text="每小时上限" VerticalAlignment="Center" Style="{StaticResource FieldLabelStyle}" />
+                                        <TextBox Width="64" Margin="6,0,10,0" Style="{StaticResource InputStyle}" Text="{Binding RateLimitPerHourText}" />
+                                        <TextBlock Text="（0 表示不限该窗口）" VerticalAlignment="Center" Style="{StaticResource MutedTextStyle}" />
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="保存规则设置"
+                                                Padding="12,4"
+                                                Style="{StaticResource PrimaryButtonStyle}"
+                                                Command="{Binding SaveAccessRulesCommand}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Padding="12" Margin="0,0,0,10" Style="{StaticResource PanelStyle}">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,8">
+                                        <TextBlock Text="已登录身份（handle 永久保留、不会重号）" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <Button Content="刷新"
+                                                HorizontalAlignment="Right"
+                                                Padding="10,2"
+                                                Style="{StaticResource GhostButtonStyle}"
+                                                Command="{Binding RefreshIdentitiesCommand}" />
+                                    </Grid>
+
+                                    <ListBox MaxHeight="170"
+                                             Style="{StaticResource PlainListBoxStyle}"
+                                             ItemContainerStyle="{StaticResource PlainListBoxItemStyle}"
+                                             ItemsSource="{Binding Identities}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding Handle}" FontWeight="SemiBold" />
+                                                            <TextBlock Text="{Binding Kind}" Margin="8,0,0,0" Style="{StaticResource TagStyle}" />
+                                                            <TextBlock Text="{Binding Note}" Margin="8,0,0,0" Style="{StaticResource MutedTextStyle}" />
+                                                        </StackPanel>
+                                                        <TextBlock Margin="0,2,0,0" Style="{StaticResource MutedTextStyle}" FontSize="11.5">
+                                                            <Run Text="sessionId：" />
+                                                            <Run Text="{Binding SessionId, TargetNullValue=（未填）, Mode=OneWay}" />
+                                                            <Run Text=" · 最近活跃：" />
+                                                            <Run Text="{Binding LastSeenText, Mode=OneWay}" />
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1"
+                                                            Content="重置 token"
+                                                            VerticalAlignment="Center"
+                                                            Padding="8,3"
+                                                            Style="{StaticResource GhostButtonStyle}"
+                                                            Command="{Binding DataContext.ResetIdentityTokenCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+
+                                    <StackPanel Margin="0,8,0,0" Visibility="{Binding NewTokenVisibility}">
+                                        <TextBlock Text="{Binding NewIssuedTokenText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                        <Button Content="复制新 token"
+                                                HorizontalAlignment="Left"
+                                                Margin="0,6,0,0"
+                                                Padding="10,3"
+                                                Style="{StaticResource PrimaryButtonStyle}"
+                                                Command="{Binding CopyIssuedTokenCommand}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Padding="12" Style="{StaticResource PanelStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="给智能体的接入指引（可复制后发给对应窗口）" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <TextBox MinHeight="120"
+                                             MaxHeight="200"
+                                             IsReadOnly="True"
+                                             AcceptsReturn="True"
+                                             TextWrapping="Wrap"
+                                             VerticalScrollBarVisibility="Auto"
+                                             Style="{StaticResource InputStyle}"
+                                             Text="{Binding AccessGuideText, Mode=OneWay}" />
+                                    <Button Content="复制接入指引"
+                                            HorizontalAlignment="Left"
+                                            Margin="0,8,0,0"
+                                            Padding="12,4"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Command="{Binding CopyAccessGuideCommand}" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Margin="0,10,0,0"
+                                       TextWrapping="Wrap"
+                                       FontWeight="SemiBold"
+                                       Visibility="{Binding AccessRulesMessageVisibility}"
+                                       Text="{Binding AccessRulesMessage}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

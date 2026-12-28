@@ -1,0 +1,67 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AISalon.Core", "src\AISalon.Core\AISalon.Core.csproj", "{95908120-2CC8-4107-82E6-0522C7C469DA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AISalon.App", "src\AISalon.App\AISalon.App.csproj", "{6AD392D2-888A-4CA9-9658-BADC2A2ADAC6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{5E2B8C41-9D3A-4E67-B128-7A4F0C9D2E61}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AISalon.Tests", "tests\AISalon.Tests\AISalon.Tests.csproj", "{7C3D91A2-5E4B-4F18-9A2C-1D6E8B0A3F44}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{95908120-2CC8-4107-82E6-0522C7C469DA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{95908120-2CC8-4107-82E6-0522C7C469DA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{95908120-2CC8-4107-82E6-0522C7C469DA}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{95908120-2CC8-4107-82E6-0522C7C469DA}.Debug|x64.Build.0 = Debug|Any CPU
+		{95908120-2CC8-4107-82E6-0522C7C469DA}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{95908120-2CC8-4107-82E6-0522C7C469DA}.Debug|x86.Build.0 = Debug|Any CPU
+		{95908120-2CC8-4107-82E6-0522C7C469DA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{95908120-2CC8-4107-82E6-0522C7C469DA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{95908120-2CC8-4107-82E6-0522C7C469DA}.Release|x64.ActiveCfg = Release|Any CPU
+		{95908120-2CC8-4107-82E6-0522C7C469DA}.Release|x64.Build.0 = Release|Any CPU
+		{95908120-2CC8-4107-82E6-0522C7C469DA}.Release|x86.ActiveCfg = Release|Any CPU
+		{95908120-2CC8-4107-82E6-0522C7C469DA}.Release|x86.Build.0 = Release|Any CPU
+		{6AD392D2-888A-4CA9-9658-BADC2A2ADAC6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6AD392D2-888A-4CA9-9658-BADC2A2ADAC6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6AD392D2-888A-4CA9-9658-BADC2A2ADAC6}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{6AD392D2-888A-4CA9-9658-BADC2A2ADAC6}.Debug|x64.Build.0 = Debug|Any CPU
+		{6AD392D2-888A-4CA9-9658-BADC2A2ADAC6}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{6AD392D2-888A-4CA9-9658-BADC2A2ADAC6}.Debug|x86.Build.0 = Debug|Any CPU
+		{6AD392D2-888A-4CA9-9658-BADC2A2ADAC6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6AD392D2-888A-4CA9-9658-BADC2A2ADAC6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6AD392D2-888A-4CA9-9658-BADC2A2ADAC6}.Release|x64.ActiveCfg = Release|Any CPU
+		{6AD392D2-888A-4CA9-9658-BADC2A2ADAC6}.Release|x64.Build.0 = Release|Any CPU
+		{6AD392D2-888A-4CA9-9658-BADC2A2ADAC6}.Release|x86.ActiveCfg = Release|Any CPU
+		{6AD392D2-888A-4CA9-9658-BADC2A2ADAC6}.Release|x86.Build.0 = Release|Any CPU
+		{7C3D91A2-5E4B-4F18-9A2C-1D6E8B0A3F44}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C3D91A2-5E4B-4F18-9A2C-1D6E8B0A3F44}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C3D91A2-5E4B-4F18-9A2C-1D6E8B0A3F44}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7C3D91A2-5E4B-4F18-9A2C-1D6E8B0A3F44}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7C3D91A2-5E4B-4F18-9A2C-1D6E8B0A3F44}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7C3D91A2-5E4B-4F18-9A2C-1D6E8B0A3F44}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7C3D91A2-5E4B-4F18-9A2C-1D6E8B0A3F44}.Release|x64.ActiveCfg = Release|Any CPU
+		{7C3D91A2-5E4B-4F18-9A2C-1D6E8B0A3F44}.Release|x86.ActiveCfg = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{95908120-2CC8-4107-82E6-0522C7C469DA} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{6AD392D2-888A-4CA9-9658-BADC2A2ADAC6} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{7C3D91A2-5E4B-4F18-9A2C-1D6E8B0A3F44} = {5E2B8C41-9D3A-4E67-B128-7A4F0C9D2E61}
+	EndGlobalSection
+EndGlobal

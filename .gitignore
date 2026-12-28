@@ -1,0 +1,16 @@
+# .NET 构建产物与缓存
+bin/
+obj/
+[Aa][Rr][Tt]ifacts/
+
+# 开发工具个人配置
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+
+# 测试与临时输出
+TestResults/
+*.trx
+.screenshots/

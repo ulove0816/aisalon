@@ -1,0 +1,19 @@
+# 统一文本文件的换行符规范化，避免跨机器 checkout 出现整文件 diff
+* text=auto
+
+# Windows 专用源码与脚本使用 CRLF
+*.cs text eol=crlf
+*.xaml text eol=crlf
+*.csproj text eol=crlf
+*.sln text eol=crlf
+*.ps1 text eol=crlf
+
+# 文档与 CI 配置保持 LF
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+LICENSE text eol=lf
+
+# 二进制资源
+*.png binary
+*.ico binary
